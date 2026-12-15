@@ -1,0 +1,72 @@
+name: WireCharge AI CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  ai-ml-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install AI dependencies & train models
+        run: |
+          cd services/ai-ml-service
+          pip install -r requirements.txt
+          python train_models.py
+      - name: Run AI/ML pytest suite
+        run: |
+          cd services/ai-ml-service
+          pytest -v
+
+  api-gateway-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install & test Node API Gateway
+        run: |
+          cd services/api-gateway
+          npm ci
+          npm test
+
+  frontend-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Typecheck & Vite Build
+        run: |
+          cd frontend
+          npm ci
+          npm run build
+
+  java-microservices-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+      - name: Build & test Spring Boot services
+        run: |
+          cd services/java-microservices
+          mvn test
+
+  docker-verify:
+    needs: [ai-ml-tests, api-gateway-tests, frontend-build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Docker Compose syntax
+        run: docker compose config -q

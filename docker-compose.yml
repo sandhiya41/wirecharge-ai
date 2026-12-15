@@ -1,0 +1,73 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-wirecharge_db}
+      POSTGRES_USER: ${POSTGRES_USER:-wirecharge_app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_postgres_password}
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./database/postgresql/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - pg_data:/var/lib/postgresql/data
+
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DB:-wirecharge_fleet}
+      MYSQL_USER: ${MYSQL_USER:-wirecharge_mysql}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-change_me_mysql_password}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-change_me_mysql_root}
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./database/mysql/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+
+  mongodb:
+    image: mongo:7
+    ports:
+      - "27017:27017"
+    volumes:
+      - ./database/mongodb/init.js:/docker-entrypoint-initdb.d/init.js:ro
+      - mongo_data:/data/db
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  ai-ml-service:
+    build: ./services/ai-ml-service
+    ports:
+      - "8001:8001"
+    environment:
+      PYTHONUNBUFFERED: "1"
+
+  api-gateway:
+    build: ./services/api-gateway
+    ports:
+      - "4000:4000"
+    depends_on:
+      - ai-ml-service
+      - postgres
+      - mongodb
+      - redis
+    environment:
+      PORT: "4000"
+      DB_MODE: ${DB_MODE:-local}
+      AI_SERVICE_URL: http://ai-ml-service:8001
+      JWT_SECRET: ${JWT_SECRET:-change_me_in_production}
+      POSTGRES_HOST: postgres
+      MONGO_URI: mongodb://mongodb:27017/wirecharge_telemetry
+      REDIS_URL: redis://redis:6379
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - api-gateway
+
+volumes:
+  pg_data:
+  mongo_data:

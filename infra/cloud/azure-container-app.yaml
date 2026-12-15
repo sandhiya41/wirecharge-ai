@@ -1,0 +1,29 @@
+# Azure Container Apps Deployment Specification - WireCharge AI
+location: eastus
+resourceGroup: wirecharge-rg
+properties:
+  configuration:
+    ingress:
+      external: true
+      targetPort: 4000
+      transport: auto
+    secrets:
+      - name: jwt-secret
+        value: "<injected-via-azure-key-vault>"
+  template:
+    containers:
+      - name: api-gateway
+        image: wirechargeacr.azurecr.io/wirecharge-api-gateway:latest
+        resources:
+          cpu: 0.5
+          memory: 1.0Gi
+        env:
+          - name: JWT_SECRET
+            secretRef: jwt-secret
+          - name: AI_SERVICE_URL
+            value: http://localhost:8001
+      - name: ai-ml-service
+        image: wirechargeacr.azurecr.io/wirecharge-ai-ml:latest
+        resources:
+          cpu: 1.0
+          memory: 2.0Gi

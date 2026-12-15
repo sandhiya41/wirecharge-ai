@@ -1,0 +1,22 @@
+# Google Cloud Run Service Manifest - WireCharge AI
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: wirecharge-api-gateway
+  annotations:
+    run.googleapis.com/ingress: all
+spec:
+  template:
+    spec:
+      containers:
+        - image: gcr.io/wirecharge-ai-prod/wirecharge-api-gateway:latest
+          ports:
+            - containerPort: 4000
+          env:
+            - name: AI_SERVICE_URL
+              value: "https://wirecharge-ai-ml-prod.a.run.app"
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: wirecharge-jwt-secret
+                  key: latest

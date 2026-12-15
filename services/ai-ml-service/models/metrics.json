@@ -1,0 +1,29 @@
+{
+  "data_provenance": "Documented physics-informed synthetic datasets (clearly labeled synthetic; not live field meter readings)",
+  "models": {
+    "battery_consumption": {
+      "algorithm": "RandomForestRegressor",
+      "dataset": "data/ev_consumption_synthetic.csv",
+      "samples": 3500,
+      "r2": 0.9876,
+      "mae_kwh": 5.078,
+      "rmse_kwh": 11.134
+    },
+    "energy_demand_forecast": {
+      "algorithm": "GradientBoostingRegressor",
+      "dataset": "data/energy_demand_synthetic.csv",
+      "samples": 4320,
+      "r2": 0.9833,
+      "mae_kwh": 22.77,
+      "rmse_kwh": 28.75
+    },
+    "charging_cost_prediction": {
+      "algorithm": "RidgeRegression",
+      "dataset": "data/charging_cost_synthetic.csv",
+      "samples": 2500,
+      "r2": 0.9178,
+      "mae_usd": 4.738,
+      "rmse_usd": 6.21
+    }
+  }
+}
