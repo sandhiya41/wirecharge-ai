@@ -1,5 +1,9 @@
 # WireCharge AI — Universal Wireless EV Charging & Intelligent Energy Management Platform
 
+- **Live Website:** https://wirecharge-web.onrender.com
+- **Live API Gateway:** https://wirecharge-api.onrender.com/health
+- **Live AI/ML Service:** https://wirecharge-ai-ml.onrender.com/health
+
 > **Powering the Future of Electric Mobility**
 > One intelligent platform for wireless EV charging, energy prediction and universal electric vehicle management.
 
